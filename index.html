@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diagnostic de Pratique — Le Protocole Cellulaire</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green-dark: #001b7a;
+      --green-mid:  #2952C8;
+      --coral:      #D85A30;
+      --orange:     #E8A020;
+      --bg-field:   #F5F5F3;
+      --bg-card:    #EEF2FF;
+      --text-main:  #1A1A1A;
+      --text-muted: #666666;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--text-main);
+      background: #fff;
+      min-height: 100vh;
+      padding-bottom: 48px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ── Progress bar ── */
+    .progress-wrap {
+      position: sticky;
+      top: 0;
+      background: #fff;
+      z-index: 20;
+      border-bottom: 1px solid #f0f0f0;
+      padding: 14px 20px 12px;
+    }
+    .progress-bar {
+      display: flex;
+      gap: 6px;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+    .progress-segment {
+      flex: 1;
+      height: 5px;
+      border-radius: 3px;
+      background: #E0E0E0;
+      transition: background 0.3s ease;
+    }
+    .progress-segment.active { background: var(--green-dark); }
+
+    /* ── Module container ── */
+    .module {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 28px 20px 0;
+    }
+
+    /* ── Module header ── */
+    .module-num {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--green-dark);
+      margin-bottom: 10px;
+    }
+    .module-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+    .module-hook {
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.65;
+      margin-bottom: 32px;
+    }
+
+    /* ── Input groups ── */
+    .input-group { margin-bottom: 26px; }
+    .input-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 4px;
+      line-height: 1.4;
+    }
+    .input-sublabel {
+      display: block;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    /* ── Slider ── */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: #E0E0E0;
+      outline: none;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--green-dark);
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,27,122,0.30);
+      border: 3px solid #fff;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--green-dark);
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,27,122,0.30);
+      border: 3px solid #fff;
+    }
+    .slider-val {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--green-dark);
+      margin-top: 10px;
+    }
+
+    /* ── Number input ── */
+    .input-wrap { position: relative; }
+    .input-wrap input[type="number"] { padding-right: 40px; }
+    .input-suffix {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      color: var(--text-muted);
+      pointer-events: none;
+      font-weight: 600;
+    }
+    input[type="number"] {
+      width: 100%;
+      padding: 14px 16px;
+      background: var(--bg-field);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      font-size: 17px;
+      font-family: 'Inter', sans-serif;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s ease;
+      margin-top: 10px;
+      -moz-appearance: textfield;
+    }
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+    input[type="number"]:focus { border-color: var(--green-dark); background: #fff; }
+    input[type="number"]:disabled {
+      color: var(--text-muted);
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    /* ── Calc card ── */
+    .calc-card {
+      background: var(--bg-card);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin: 24px 0;
+    }
+    .calc-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--green-dark);
+      margin-bottom: 6px;
+    }
+    .calc-value {
+      font-size: 34px;
+      font-weight: 700;
+      color: var(--green-dark);
+      line-height: 1.1;
+    }
+    .calc-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      font-style: italic;
+    }
+
+    /* ── Score buttons ── */
+    .question-block { margin-bottom: 22px; }
+    .score-buttons {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .score-btn {
+      flex: 1;
+      min-height: 48px;
+      border: 2px solid #DCDCDC;
+      border-radius: 10px;
+      background: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: 'Inter', sans-serif;
+    }
+    .score-btn:hover:not(.selected) {
+      border-color: var(--green-mid);
+      color: var(--green-dark);
+    }
+    .score-btn.selected {
+      background: var(--green-dark);
+      border-color: var(--green-dark);
+      color: #fff;
+    }
+
+    /* ── Jauge crédibilité ── */
+    .gauge-track {
+      height: 10px;
+      border-radius: 5px;
+      background: #E0E0E0;
+      overflow: hidden;
+      margin: 12px 0 6px;
+    }
+    .gauge-fill {
+      height: 100%;
+      border-radius: 5px;
+      transition: width 0.4s ease, background-color 0.4s ease;
+      width: 0%;
+      background: var(--coral);
+    }
+
+    /* ── Bouton suivant ── */
+    .btn-next {
+      display: block;
+      width: 100%;
+      padding: 17px 24px;
+      background: var(--green-dark);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+      margin-top: 36px;
+      text-align: center;
+    }
+    .btn-next:hover { background: #001060; }
+    .btn-next:active { transform: scale(0.98); }
+
+    /* ── Lock card ── */
+    .lock-value {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .lock-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      font-style: italic;
+      line-height: 1.55;
+    }
+
+    /* ── Page résultat ── */
+    .profile-badge {
+      border-radius: 16px;
+      padding: 22px;
+      text-align: center;
+      margin-bottom: 24px;
+      background: var(--green-dark);
+      color: #fff;
+      transition: background 0.3s ease;
+    }
+    .profile-badge-tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      opacity: 0.8;
+      margin-bottom: 8px;
+    }
+    .profile-badge-name {
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .recap-cards { display: flex; flex-direction: column; gap: 12px; margin: 0 0 8px; }
+    .recap-card {
+      background: var(--bg-card);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .recap-card-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+      flex: 1;
+      line-height: 1.3;
+    }
+    .recap-card-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--green-dark);
+      white-space: nowrap;
+    }
+    .recap-card.alert .recap-card-value { color: var(--coral); }
+
+    /* ── CTA ── */
+    .btn-cta {
+      display: block;
+      width: 100%;
+      padding: 18px 24px;
+      background: var(--coral);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      transition: background 0.2s ease, transform 0.1s ease;
+      margin-top: 32px;
+      line-height: 1.4;
+    }
+    .btn-cta:hover { background: #bf4d27; }
+    .btn-cta:active { transform: scale(0.98); }
+
+    /* ── Landing page ── */
+    .landing {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 48px 20px 40px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .landing-tag {
+      display: inline-block;
+      background: var(--bg-card);
+      color: var(--green-dark);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 6px 14px;
+      border-radius: 20px;
+      margin-bottom: 28px;
+    }
+    .landing-title {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+    .landing-subtitle {
+      font-size: 16px;
+      color: var(--text-muted);
+      line-height: 1.65;
+      margin-bottom: 32px;
+    }
+    .landing-checklist {
+      list-style: none;
+      margin-bottom: 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .landing-checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 15px;
+      color: var(--text-main);
+      font-weight: 500;
+      line-height: 1.4;
+    }
+    .landing-checklist li::before {
+      content: '';
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      border-radius: 50%;
+      background: var(--green-dark);
+      margin-top: 1px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='white'%3E%3Cpath fill-rule='evenodd' d='M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z' clip-rule='evenodd'/%3E%3C/svg%3E");
+      background-size: cover;
+    }
+    .landing-duration {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 14px;
+    }
+
+    /* ── Divider ── */
+    .divider { height: 1px; background: #F0F0F0; margin: 28px 0; }
+
+    /* ── Responsive ── */
+    @media (max-width: 480px) {
+      .module-title { font-size: 21px; }
+      .calc-value { font-size: 30px; }
+      .profile-badge-name { font-size: 18px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ────────────────────────────────────────────
+       PAGE D'ACCUEIL
+  ──────────────────────────────────────────── -->
+  <div class="landing" id="module0">
+    <div>
+      <span class="landing-tag">Diagnostic interactif</span>
+      <h1 class="landing-title">Où en est votre pratique, vraiment ?</h1>
+      <p class="landing-subtitle">Calculez votre plafond de revenu, mesurez vos pertes invisibles et simulez votre potentiel de revenu récurrent.</p>
+      <ul class="landing-checklist">
+        <li>Votre plafond mensuel de revenu</li>
+        <li>Le revenu que vous perdez chaque mois sans le voir</li>
+        <li>Le potentiel d'un protocole de 120 jours avec vos clients actuels</li>
+      </ul>
+      <button class="btn-next" onclick="goToModule(1)">Commencer mon diagnostic →</button>
+    </div>
+  </div>
+
+  <!-- ── Barre de progression ── -->
+  <div class="progress-wrap hidden" id="progressWrap">
+    <div class="progress-bar">
+      <div class="progress-segment active" id="seg1"></div>
+      <div class="progress-segment" id="seg2"></div>
+      <div class="progress-segment" id="seg3"></div>
+      <div class="progress-segment" id="seg4"></div>
+    </div>
+  </div>
+
+  <!-- ────────────────────────────────────────────
+       MODULE 1 — Le plafond de temps
+  ──────────────────────────────────────────── -->
+  <div class="module hidden" id="module1">
+    <div class="module-num">Module 1 / 4</div>
+    <h1 class="module-title">Le plafond de temps</h1>
+    <p class="module-hook">Votre activité a une limite mathématique. Calculons-la ensemble pour qu'elle devienne visible — et pour voir ce qui existe au-delà.</p>
+
+    <div class="input-group">
+      <label class="input-label" for="m1-heures">Heures de consultation / semaine</label>
+      <input type="range" id="m1-heures" min="5" max="50" value="25"
+             oninput="updateSlider('m1-heures','m1-heures-val','h'); computeM1()">
+      <div class="slider-val" id="m1-heures-val">25h</div>
+    </div>
+
+    <div class="input-group">
+      <label class="input-label" for="m1-tarif">Tarif moyen d'une consultation</label>
+      <div class="input-wrap">
+        <input type="number" id="m1-tarif" value="70" min="0" placeholder="70"
+               oninput="computeM1()">
+        <span class="input-suffix">€</span>
+      </div>
+    </div>
+
+    <div class="calc-card">
+      <div class="calc-label">Revenu mensuel maximal théorique</div>
+      <div class="calc-value" id="m1-plafond">—</div>
+      <div class="calc-sub">C'est votre plafond actuel, pas votre destin.</div>
+    </div>
+
+    <button class="btn-next" onclick="goToModule(2)">Module suivant →</button>
+  </div>
+
+  <!-- ────────────────────────────────────────────
+       MODULE 2 — Le coût du flou
+  ──────────────────────────────────────────── -->
+  <div class="module hidden" id="module2">
+    <div class="module-num">Module 2 / 4</div>
+    <h1 class="module-title">Le coût du flou</h1>
+    <p class="module-hook">La fidélité de vos clients dépend de votre capacité à objectiver les résultats. Évaluez honnêtement votre niveau actuel.</p>
+
+    <div class="question-block">
+      <label class="input-label">Je sais précisément ce qui a changé dans le corps de mon client après un suivi</label>
+      <div class="score-buttons" id="score-q0">
+        <button class="score-btn" onclick="setScore(0,1)">1</button>
+        <button class="score-btn" onclick="setScore(0,2)">2</button>
+        <button class="score-btn" onclick="setScore(0,3)">3</button>
+        <button class="score-btn" onclick="setScore(0,4)">4</button>
+        <button class="score-btn" onclick="setScore(0,5)">5</button>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <label class="input-label">Je peux montrer une preuve chiffrée de la progression de mes clients</label>
+      <div class="score-buttons" id="score-q1">
+        <button class="score-btn" onclick="setScore(1,1)">1</button>
+        <button class="score-btn" onclick="setScore(1,2)">2</button>
+        <button class="score-btn" onclick="setScore(1,3)">3</button>
+        <button class="score-btn" onclick="setScore(1,4)">4</button>
+        <button class="score-btn" onclick="setScore(1,5)">5</button>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <label class="input-label">Mes recommandations s'appuient sur une donnée objective</label>
+      <div class="score-buttons" id="score-q2">
+        <button class="score-btn" onclick="setScore(2,1)">1</button>
+        <button class="score-btn" onclick="setScore(2,2)">2</button>
+        <button class="score-btn" onclick="setScore(2,3)">3</button>
+        <button class="score-btn" onclick="setScore(2,4)">4</button>
+        <button class="score-btn" onclick="setScore(2,5)">5</button>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <label class="input-label">Mes clients sont encore actifs 6 mois après notre première consultation</label>
+      <div class="score-buttons" id="score-q3">
+        <button class="score-btn" onclick="setScore(3,1)">1</button>
+        <button class="score-btn" onclick="setScore(3,2)">2</button>
+        <button class="score-btn" onclick="setScore(3,3)">3</button>
+        <button class="score-btn" onclick="setScore(3,4)">4</button>
+        <button class="score-btn" onclick="setScore(3,5)">5</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="input-group">
+      <label class="input-label" for="m2-actifs">Nombre de clients actifs actuellement</label>
+      <input type="number" id="m2-actifs" value="0" min="0" placeholder="0"
+             oninput="computeM2()">
+    </div>
+
+    <div class="input-group">
+      <label class="input-label" for="m2-fideles">Combien reviennent après 3 mois ? (estimation)</label>
+      <input type="number" id="m2-fideles" value="0" min="0" placeholder="0"
+             oninput="computeM2()">
+    </div>
+
+    <div class="calc-card">
+      <div class="calc-label">Score de crédibilité</div>
+      <div class="calc-value" id="m2-score">0%</div>
+      <div class="gauge-track">
+        <div class="gauge-fill" id="m2-gauge"></div>
+      </div>
+      <div class="calc-sub" id="m2-score-label">Répondez aux 4 questions ci-dessus</div>
+    </div>
+
+    <div class="calc-card">
+      <div class="calc-label">Revenu fantôme / mois</div>
+      <div class="calc-value" id="m2-fantome">0 €</div>
+      <div class="calc-sub">Ce que vous perdez faute de rétention.</div>
+    </div>
+
+    <button class="btn-next" onclick="goToModule(3)">Module suivant →</button>
+  </div>
+
+  <!-- ────────────────────────────────────────────
+       MODULE 3 — Le temps invisible
+  ──────────────────────────────────────────── -->
+  <div class="module hidden" id="module3">
+    <div class="module-num">Module 3 / 4</div>
+    <h1 class="module-title">Le temps invisible</h1>
+    <p class="module-hook">Tout ce que vous faites en dehors des consultations — et qui ne vous rapporte rien directement.</p>
+
+    <div class="input-group">
+      <label class="input-label" for="m3-prep">Heures de préparation / semaine</label>
+      <span class="input-sublabel">Bilans, protocoles, dossiers clients</span>
+      <input type="range" id="m3-prep" min="0" max="15" value="0"
+             oninput="updateSlider('m3-prep','m3-prep-val','h'); computeM3()">
+      <div class="slider-val" id="m3-prep-val">0h</div>
+    </div>
+
+    <div class="input-group">
+      <label class="input-label" for="m3-messages">Heures de réponse aux messages / semaine</label>
+      <span class="input-sublabel">Email, SMS, WhatsApp, téléphone</span>
+      <input type="range" id="m3-messages" min="0" max="15" value="0"
+             oninput="updateSlider('m3-messages','m3-messages-val','h'); computeM3()">
+      <div class="slider-val" id="m3-messages-val">0h</div>
+    </div>
+
+    <div class="input-group">
+      <label class="input-label" for="m3-admin">Heures d'administration / semaine</label>
+      <span class="input-sublabel">Facturation, agenda, comptabilité</span>
+      <input type="range" id="m3-admin" min="0" max="15" value="0"
+             oninput="updateSlider('m3-admin','m3-admin-val','h'); computeM3()">
+      <div class="slider-val" id="m3-admin-val">0h</div>
+    </div>
+
+    <div class="calc-card">
+      <div class="calc-label">Heures non facturées / semaine</div>
+      <div class="calc-value" id="m3-total">0h</div>
+    </div>
+
+    <div class="calc-card">
+      <div class="calc-label">Coût mensuel du temps invisible</div>
+      <div class="calc-value" id="m3-cout">0 €</div>
+      <div class="calc-sub">Ce temps ne disparaît pas. Mais il peut se rentabiliser.</div>
+    </div>
+
+    <button class="btn-next" onclick="goToModule(4)">Module suivant →</button>
+  </div>
+
+  <!-- ────────────────────────────────────────────
+       MODULE 4 — Le simulateur de revenu récurrent
+  ──────────────────────────────────────────── -->
+  <div class="module hidden" id="module4">
+    <div class="module-num">Module 4 / 4</div>
+    <h1 class="module-title">Le simulateur de revenu récurrent</h1>
+    <p class="module-hook">Et si une partie de vos clients suivaient un protocole de 120 jours ?<br>Ce module simule l'impact sur votre revenu mensuel.</p>
+
+    <div class="input-group">
+      <label class="input-label" for="m4-pct">% de clients susceptibles de suivre un protocole de 120 jours</label>
+      <input type="range" id="m4-pct" min="10" max="80" value="30"
+             oninput="updateSlider('m4-pct','m4-pct-val','%'); computeM4()">
+      <div class="slider-val" id="m4-pct-val">30%</div>
+    </div>
+
+    <div class="input-group">
+      <label class="input-label" for="m4-revenu">Revenu récurrent estimé / client / mois</label>
+      <div class="input-wrap">
+        <input type="number" id="m4-revenu" placeholder="À définir lors de l'appel" disabled>
+        <span class="input-suffix">€</span>
+      </div>
+    </div>
+
+    <div class="calc-card">
+      <div class="calc-label">Clients potentiellement engagés</div>
+      <div class="calc-value" id="m4-engages">0</div>
+    </div>
+
+    <div class="calc-card">
+      <div class="calc-label">Revenu récurrent projeté / mois avec le Protocole Cellulaire</div>
+      <div class="lock-value">
+        <span>?? €</span>
+        <span aria-label="cadenas" role="img">🔒</span>
+      </div>
+      <div class="lock-sub">Ce chiffre dépend de la nature de votre activité, de votre patientèle et de votre positionnement. Il ne peut pas être estimé sans un échange — c'est précisément l'objet de l'appel.</div>
+    </div>
+
+    <button class="btn-next" onclick="showResult()">Voir mon diagnostic →</button>
+  </div>
+
+  <!-- ────────────────────────────────────────────
+       PAGE RÉSULTAT
+  ──────────────────────────────────────────── -->
+  <div class="module hidden" id="moduleResult">
+    <div class="module-num">Votre diagnostic</div>
+    <h1 class="module-title">Résultats de votre pratique</h1>
+
+    <div class="profile-badge" id="result-badge">
+      <div class="profile-badge-tag">Votre profil</div>
+      <div class="profile-badge-name" id="result-profile-name">—</div>
+    </div>
+
+    <div class="recap-cards">
+      <div class="recap-card">
+        <span class="recap-card-label">Plafond mensuel théorique</span>
+        <span class="recap-card-value" id="result-plafond">—</span>
+      </div>
+      <div class="recap-card alert">
+        <span class="recap-card-label">Revenu fantôme / mois</span>
+        <span class="recap-card-value" id="result-fantome">—</span>
+      </div>
+      <div class="recap-card alert">
+        <span class="recap-card-label">Coût du temps invisible / mois</span>
+        <span class="recap-card-value" id="result-temps">—</span>
+      </div>
+    </div>
+
+    <a href="https://tally.so/r/lbVg26" target="_blank" rel="noopener" class="btn-cta">
+      Découvrir mon potentiel de revenus récurrents avec le Protocole Cellulaire
+    </a>
+  </div>
+
+  <script>
+    // ── État global ──────────────────────────────
+    const state = {
+      module1: { heures: 25, tarif: 70, semaines: 44 },
+      module2: { scores: [0, 0, 0, 0], clientsActifs: 0, clientsFideles: 0 },
+      module3: { prep: 0, messages: 0, admin: 0 },
+      module4: { pctClients: 30 }
+    };
+
+    // ── Utilitaires ──────────────────────────────
+    function formatEur(n) {
+      return new Intl.NumberFormat('fr-FR', {
+        style: 'currency', currency: 'EUR', maximumFractionDigits: 0
+      }).format(n);
+    }
+
+    function updateSlider(sliderId, displayId, suffix) {
+      const val = document.getElementById(sliderId).value;
+      document.getElementById(displayId).textContent = val + suffix;
+    }
+
+    // ── Navigation ───────────────────────────────
+    function goToModule(n) {
+      document.querySelectorAll('.module, .landing').forEach(m => m.classList.add('hidden'));
+      const progressWrap = document.getElementById('progressWrap');
+
+      if (n === 'result') {
+        document.getElementById('moduleResult').classList.remove('hidden');
+        progressWrap.classList.remove('hidden');
+        for (let i = 1; i <= 4; i++) {
+          document.getElementById('seg' + i).classList.add('active');
+        }
+      } else {
+        document.getElementById('module' + n).classList.remove('hidden');
+        progressWrap.classList.remove('hidden');
+        for (let i = 1; i <= 4; i++) {
+          document.getElementById('seg' + i).classList.toggle('active', i <= n);
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ── Module 1 : plafond de temps ──────────────
+    const SEMAINES_AN = 44;
+
+    function computeM1() {
+      const heures = parseFloat(document.getElementById('m1-heures').value) || 25;
+      const tarif  = parseFloat(document.getElementById('m1-tarif').value)  || 70;
+
+      state.module1 = { heures, tarif };
+
+      const plafond = Math.round((heures * tarif * SEMAINES_AN) / 12);
+      document.getElementById('m1-plafond').textContent = formatEur(plafond);
+    }
+
+    // ── Module 2 : coût du flou ──────────────────
+    function setScore(qIndex, value) {
+      state.module2.scores[qIndex] = value;
+      document.getElementById('score-q' + qIndex)
+        .querySelectorAll('.score-btn')
+        .forEach((btn, i) => btn.classList.toggle('selected', i + 1 === value));
+      computeM2();
+    }
+
+    function computeM2() {
+      const scores  = state.module2.scores;
+      const actifs  = parseFloat(document.getElementById('m2-actifs').value)  || 0;
+      const fideles = parseFloat(document.getElementById('m2-fideles').value) || 0;
+
+      state.module2.clientsActifs  = actifs;
+      state.module2.clientsFideles = fideles;
+
+      const answered = scores.filter(s => s > 0).length;
+      let scorePct = 0;
+      if (answered > 0) {
+        const somme = scores.reduce((a, b) => a + b, 0);
+        scorePct = Math.round((somme / 4) * 20);
+      }
+
+      let jaugeColor = 'var(--coral)';
+      let scoreLabel = 'Crédibilité faible — le flou coûte cher.';
+      if (scorePct >= 70) {
+        jaugeColor = 'var(--green-mid)';
+        scoreLabel = 'Bonne crédibilité — vous objectivez déjà.';
+      } else if (scorePct >= 40) {
+        jaugeColor = 'var(--orange)';
+        scoreLabel = 'Crédibilité partielle — il y a de la marge.';
+      }
+
+      document.getElementById('m2-score').textContent = scorePct + '%';
+      const gauge = document.getElementById('m2-gauge');
+      gauge.style.width = scorePct + '%';
+      gauge.style.backgroundColor = jaugeColor;
+      document.getElementById('m2-score-label').textContent = scoreLabel;
+
+      const tarif   = state.module1.tarif || 70;
+      const fantome = Math.max(0, actifs - fideles) * tarif;
+      document.getElementById('m2-fantome').textContent = formatEur(fantome);
+
+      computeM4();
+    }
+
+    // ── Module 3 : temps invisible ───────────────
+    function computeM3() {
+      const prep     = parseFloat(document.getElementById('m3-prep').value)     || 0;
+      const messages = parseFloat(document.getElementById('m3-messages').value) || 0;
+      const admin    = parseFloat(document.getElementById('m3-admin').value)    || 0;
+
+      state.module3 = { prep, messages, admin };
+
+      const total = prep + messages + admin;
+      const tarif = state.module1.tarif || 70;
+      const cout  = Math.round(total * tarif * 4);
+
+      document.getElementById('m3-total').textContent = total + 'h';
+      document.getElementById('m3-cout').textContent  = formatEur(cout);
+    }
+
+    // ── Module 4 : simulateur récurrent ─────────
+    function computeM4() {
+      const pct    = parseFloat(document.getElementById('m4-pct').value) || 30;
+      const actifs = state.module2.clientsActifs || 0;
+
+      state.module4.pctClients = pct;
+
+      const engages = Math.round(actifs * (pct / 100));
+      document.getElementById('m4-engages').textContent = engages;
+    }
+
+    // ── Page résultat ────────────────────────────
+    function showResult() {
+      const { heures, tarif } = state.module1;
+      const plafond = Math.round((heures * tarif * SEMAINES_AN) / 12);
+
+      const { clientsActifs, clientsFideles, scores } = state.module2;
+      const fantome = Math.max(0, clientsActifs - clientsFideles) * tarif;
+
+      const { prep, messages, admin } = state.module3;
+      const totalH    = prep + messages + admin;
+      const coutTemps = Math.round(totalH * tarif * 4);
+
+      const somme   = scores.reduce((a, b) => a + b, 0);
+      const scorePct = Math.round((somme / 4) * 20);
+
+      // Logique profil : "plafond ≥ revenu déclaré" est structurellement toujours vrai.
+      const estDoute = scorePct < 40;
+      let profil;
+      if (estDoute) {
+        profil = 'Prisonnier·ère du temps ET du doute';
+      } else {
+        profil = 'Prisonnier·ère du temps';
+      }
+
+      document.getElementById('result-profile-name').textContent = profil;
+      document.getElementById('result-badge').style.background =
+        estDoute ? 'var(--coral)' : 'var(--green-dark)';
+
+      document.getElementById('result-plafond').textContent = formatEur(plafond);
+      document.getElementById('result-fantome').textContent = formatEur(fantome);
+      document.getElementById('result-temps').textContent   = formatEur(coutTemps);
+
+      goToModule('result');
+    }
+
+    // ── Init ─────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', () => {
+      computeM1();
+      computeM4();
+    });
+  </script>
+</body>
+</html>
